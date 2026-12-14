@@ -1,14 +1,10 @@
 version: "3.7"
 
-# Self-hosted Invidious for Tube Lounge: web app + PostgreSQL + companion
-# (companion fetches video streams, which is what the public instances fail at).
+# Self-hosted Invidious for Tube Lounge: Invidious + companion (fetches video streams) + PostgreSQL.
 #
-# Before installing, replace every CHANGE_ME value below with a random string:
-#   - hmac_key                : any random string
-#   - invidious_companion_key : exactly 16 letters/digits, and the SAME value as SERVER_SECRET_KEY
-#   - SERVER_SECRET_KEY       : the same 16-letter/digit value as invidious_companion_key
-#   - db password             : the same value in POSTGRES_PASSWORD and in INVIDIOUS_CONFIG
-# Random values: `pwgen 16 1` on Linux, or any password generator.
+# No secrets are stored in this file. The "init" service generates random values the first
+# time it runs and writes them to the shared "secrets" volume. Every other service reads
+# its configuration from that volume. Restarting keeps the same values.
 
 services:
 
@@ -18,25 +14,58 @@ services:
       APP_HOST: tubelounge-invidious_server_1
       APP_PORT: 3000
 
+  init:
+    image: alpine:3.24
+    restart: "no"
+    volumes:
+      - secrets:/shared
+    command:
+      - sh
+      - -c
+      - |
+        set -eu
+        rand() { head -c 512 /dev/urandom | tr -dc 'A-Za-z0-9' | head -c "$$1"; }
+        # Generate each secret only once, so the database password stays valid.
+        [ -s /shared/db_password ] || rand 32 > /shared/db_password
+        [ -s /shared/hmac_key ] || rand 32 > /shared/hmac_key
+        [ -s /shared/companion_key ] || rand 16 > /shared/companion_key
+        DB_PASS="$$(cat /shared/db_password)"
+        HMAC="$$(cat /shared/hmac_key)"
+        COMP_KEY="$$(cat /shared/companion_key)"
+        # Invidious config (read via INVIDIOUS_CONFIG_FILE).
+        cat > /shared/invidious.yml <<EOF
+        db:
+          dbname: invidious
+          user: kemal
+          password: $$DB_PASS
+          host: db
+          port: 5432
+        check_tables: true
+        hmac_key: "$$HMAC"
+        invidious_companion:
+          - private_url: "http://companion:8282/companion"
+        invidious_companion_key: "$$COMP_KEY"
+        EOF
+        # Companion config (read via CONFIG_FILE). Companion's schema is strict, so only [server] keys.
+        cat > /shared/companion.toml <<EOF
+        [server]
+        secret_key = "$$COMP_KEY"
+        EOF
+        chmod 644 /shared/*
+        echo "secrets ready"
+
   server:
     image: quay.io/invidious/invidious:latest
     restart: unless-stopped
     depends_on:
+      init:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
     environment:
-      INVIDIOUS_CONFIG: |
-        db:
-          dbname: invidious
-          user: kemal
-          password: CHANGE_ME_DB_PASSWORD
-          host: db
-          port: 5432
-        check_tables: true
-        hmac_key: "CHANGE_ME_HMAC_KEY"
-        invidious_companion:
-          - private_url: "http://companion:8282/companion"
-        invidious_companion_key: "CHANGE_ME_16_CHARS"
+      INVIDIOUS_CONFIG_FILE: /shared/invidious.yml
+    volumes:
+      - secrets:/shared:ro
     healthcheck:
       test: wget -nv --tries=1 --spider http://127.0.0.1:3000/api/v1/stats || exit 1
       interval: 30s
@@ -46,24 +75,32 @@ services:
   companion:
     image: quay.io/invidious/invidious-companion:latest
     restart: unless-stopped
+    depends_on:
+      init:
+        condition: service_completed_successfully
     environment:
-      SERVER_SECRET_KEY: CHANGE_ME_16_CHARS
+      CONFIG_FILE: /shared/companion.toml
+    volumes:
+      - secrets:/shared:ro
+      - companion-cache:/var/tmp/youtubei.js
     read_only: true
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
-    tmpfs:
-      - /var/tmp
 
   db:
     image: postgres:14
     restart: unless-stopped
+    depends_on:
+      init:
+        condition: service_completed_successfully
     environment:
       POSTGRES_DB: invidious
       POSTGRES_USER: kemal
-      POSTGRES_PASSWORD: CHANGE_ME_DB_PASSWORD
+      POSTGRES_PASSWORD_FILE: /shared/db_password
     volumes:
+      - secrets:/shared:ro
       - db-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
@@ -72,4 +109,6 @@ services:
       retries: 5
 
 volumes:
+  secrets:
+  companion-cache:
   db-data:
