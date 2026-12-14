@@ -3,7 +3,7 @@ id: tubelounge-web
 category: media # Check this against the category list in the official umbrel-apps repo.
 name: Tube Lounge
 icon: https://raw.githubusercontent.com/familiarh/tube-lounge/main/icon.svg
-version: "0.1.4"
+version: "0.1.5"
 tagline: Browse and watch videos in a TV-friendly interface
 description: >-
   Tube Lounge is a simple, keyboard and remote friendly web client for browsing
@@ -15,7 +15,7 @@ repo: https://github.com/familiarh/tube-lounge
 support: https://github.com/familiarh/tube-lounge/issues
 port: 3917
 gallery: []
-releaseNotes: "Google sign-in now survives restarts."
+releaseNotes: "Adds Liked videos from your Google account."
 dependencies: []
 path: ""
 defaultUsername: ""
