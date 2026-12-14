@@ -1,0 +1,21 @@
+version: "3.7"
+
+services:
+
+  app_proxy:
+    environment:
+      # The format here is: <app-id>_<docker-service-name>_1
+      APP_HOST: tubelounge-web_server_1
+      APP_PORT: 3000
+
+  server:
+    # Publish this image first (see README), then set the tag to match.
+    image: ghcr.io/familiarh/tube-lounge:0.1.0
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 1m
+    environment:
+      # Invidious instance used for search and playback. Change if this one is down.
+      INVIDIOUS_URL: https://yewtu.be
+      SPONSORBLOCK_URL: https://sponsor.ajay.app
