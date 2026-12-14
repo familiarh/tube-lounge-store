@@ -13,12 +13,8 @@ Port `3917` must not clash with any other app on the same umbrel. Change it if i
 
 ## Invidious (self-hosted, for Tube Lounge)
 
-`tubelounge-invidious/` runs Invidious, its companion service and PostgreSQL. Invidious refuses to start with the `CHANGE_ME` placeholders, so before installing, replace them in `tubelounge-invidious/docker-compose.yml`:
+`tubelounge-invidious/` runs Invidious, its companion service (which fetches video streams) and PostgreSQL. It has no secrets in this repo. On first start, an `init` service generates random keys into a shared volume, and the other services read them from there. Nothing needs editing before install.
 
-- `hmac_key`: any random string.
-- `invidious_companion_key` and `SERVER_SECRET_KEY`: the same random 16-letter-or-digit string.
-- Database password: the same value in `POSTGRES_PASSWORD` and in `INVIDIOUS_CONFIG`.
+Once it runs, set Tube Lounge's `INVIDIOUS_URL` to this instance's address on your network (for example `http://<umbrel-ip>:3918`). The Tube Lounge compose file still points at the public instance until you change it.
 
-Once it runs, set Tube Lounge's `INVIDIOUS_URL` to this instance's address on your network (for example `http://<umbrel-ip>:3918`). Its `tubelounge-web/docker-compose.yml` still points at the public instance until you change it.
-
-Upstream: [iv-org/invidious](https://github.com/iv-org/invidious) and [iv-org/invidious-companion](https://github.com/iv-org/invidious-companion). I have not run this package, so expect fixes after the first install.
+Upstream: [iv-org/invidious](https://github.com/iv-org/invidious) and [iv-org/invidious-companion](https://github.com/iv-org/invidious-companion). I checked the generated config files locally, but I have not run the containers, so expect fixes after the first install.
