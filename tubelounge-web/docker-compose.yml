@@ -22,8 +22,12 @@ services:
       # Google sign-in credentials are read from files in the secrets volume (see the README).
       GOOGLE_CLIENT_ID_FILE: /secrets/google_client_id
       GOOGLE_CLIENT_SECRET_FILE: /secrets/google_client_secret
+      # Saved Google sign-in sessions, so restarts keep you signed in.
+      GOOGLE_SESSIONS_FILE: /data/google-sessions.json
     volumes:
       - secrets:/secrets:ro
+      - data:/data
 
 volumes:
   secrets:
+  data:
