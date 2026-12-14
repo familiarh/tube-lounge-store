@@ -1,0 +1,24 @@
+manifestVersion: 1
+id: tubelounge-invidious
+category: media # Check this against the category list in the official umbrel-apps repo.
+name: Invidious (for Tube Lounge)
+icon: https://raw.githubusercontent.com/familiarh/tube-lounge-store/main/tubelounge-invidious/icon.svg
+version: "1.0.0"
+tagline: Self-hosted YouTube frontend that Tube Lounge can use
+description: >-
+  A self-hosted Invidious instance for Tube Lounge. It runs Invidious, its
+  video-stream companion and PostgreSQL. Running it on your own network avoids
+  the blocks that public Invidious instances hit.
+developer: familiar2stranger
+website: https://github.com/familiarh/tube-lounge-store
+repo: https://github.com/iv-org/invidious
+support: https://github.com/iv-org/invidious/issues
+port: 3918
+gallery: []
+releaseNotes: "First release of Invidious with the companion service."
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: familiar2stranger
+submission: ""

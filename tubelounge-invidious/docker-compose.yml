@@ -1,0 +1,75 @@
+version: "3.7"
+
+# Self-hosted Invidious for Tube Lounge: web app + PostgreSQL + companion
+# (companion fetches video streams, which is what the public instances fail at).
+#
+# Before installing, replace every CHANGE_ME value below with a random string:
+#   - hmac_key                : any random string
+#   - invidious_companion_key : exactly 16 letters/digits, and the SAME value as SERVER_SECRET_KEY
+#   - SERVER_SECRET_KEY       : the same 16-letter/digit value as invidious_companion_key
+#   - db password             : the same value in POSTGRES_PASSWORD and in INVIDIOUS_CONFIG
+# Random values: `pwgen 16 1` on Linux, or any password generator.
+
+services:
+
+  app_proxy:
+    environment:
+      # The format here is: <app-id>_<docker-service-name>_1
+      APP_HOST: tubelounge-invidious_server_1
+      APP_PORT: 3000
+
+  server:
+    image: quay.io/invidious/invidious:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      INVIDIOUS_CONFIG: |
+        db:
+          dbname: invidious
+          user: kemal
+          password: CHANGE_ME_DB_PASSWORD
+          host: db
+          port: 5432
+        check_tables: true
+        hmac_key: "CHANGE_ME_HMAC_KEY"
+        invidious_companion:
+          - private_url: "http://companion:8282/companion"
+        invidious_companion_key: "CHANGE_ME_16_CHARS"
+    healthcheck:
+      test: wget -nv --tries=1 --spider http://127.0.0.1:3000/api/v1/stats || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 2
+
+  companion:
+    image: quay.io/invidious/invidious-companion:latest
+    restart: unless-stopped
+    environment:
+      SERVER_SECRET_KEY: CHANGE_ME_16_CHARS
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /var/tmp
+
+  db:
+    image: postgres:14
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: invidious
+      POSTGRES_USER: kemal
+      POSTGRES_PASSWORD: CHANGE_ME_DB_PASSWORD
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db-data:
