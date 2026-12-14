@@ -17,5 +17,5 @@ services:
     stop_grace_period: 1m
     environment:
       # Invidious instance used for search and playback. Change if this one is down.
-      INVIDIOUS_URL: https://yewtu.be
+      INVIDIOUS_URL: https://yt.chocolatemoo53.com
       SPONSORBLOCK_URL: https://sponsor.ajay.app
