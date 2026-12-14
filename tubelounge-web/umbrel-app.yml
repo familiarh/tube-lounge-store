@@ -2,14 +2,14 @@ manifestVersion: 1
 id: tubelounge-web
 category: media # Check this against the category list in the official umbrel-apps repo.
 name: Tube Lounge
-icon: TODO-https-url-to-a-square-png-or-svg
+icon: https://raw.githubusercontent.com/familiarh/tube-lounge/main/icon.svg
 version: "0.1.0"
 tagline: Browse and watch videos in a TV-friendly interface
 description: >-
   Tube Lounge is a simple, keyboard and remote friendly web client for browsing
   and watching videos. It plays video through a configured Invidious instance
   and skips sponsor segments using SponsorBlock.
-developer: TODO-your-name
+developer: familiar2stranger
 website: https://github.com/familiarh/tube-lounge
 repo: https://github.com/familiarh/tube-lounge
 support: https://github.com/familiarh/tube-lounge/issues
@@ -20,5 +20,5 @@ dependencies: []
 path: ""
 defaultUsername: ""
 defaultPassword: ""
-submitter: TODO-your-name
+submitter: familiar2stranger
 submission: ""
