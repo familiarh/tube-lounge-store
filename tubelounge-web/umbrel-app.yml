@@ -3,19 +3,20 @@ id: tubelounge-web
 category: media # Check this against the category list in the official umbrel-apps repo.
 name: Tube Lounge
 icon: https://raw.githubusercontent.com/familiarh/tube-lounge/main/icon.svg
-version: "0.1.5"
+version: "0.2.0"
 tagline: Browse and watch videos in a TV-friendly interface
 description: >-
   Tube Lounge is a simple, keyboard and remote friendly web client for browsing
-  and watching videos. It plays video through a configured Invidious instance
-  and skips sponsor segments using SponsorBlock.
+  and watching YouTube. It searches and lists trending videos with the YouTube
+  Data API, and plays videos in YouTube's official embedded player. Sign in
+  with Google to see your subscriptions, playlists and liked videos.
 developer: familiar2stranger
 website: https://github.com/familiarh/tube-lounge
 repo: https://github.com/familiarh/tube-lounge
 support: https://github.com/familiarh/tube-lounge/issues
 port: 3917
 gallery: []
-releaseNotes: "Adds Liked videos from your Google account."
+releaseNotes: "Uses the YouTube Data API for browsing and the official embedded player for playback. Removed Invidious and SponsorBlock. Needs a YouTube API key (see README)."
 dependencies: []
 path: ""
 defaultUsername: ""
